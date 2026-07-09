@@ -1,0 +1,17 @@
+# Private SSH keys (CRITICAL to ignore)
+*.pem
+
+# Study materials (as requested)
+study_guide.md
+study_guide.pdf
+
+# Terraform specific (Standard ignores)
+.terraform/
+*.tfstate
+*.tfstate.backup
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+
+# Build artifacts
+*.zip
