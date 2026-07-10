@@ -1,38 +1,210 @@
 # AWS Infrastructure Assignments with Terraform
 
-Hey! This repository contains a series of 7 hands-on assignments I completed to practice Infrastructure as Code (IaC) using Terraform on AWS. 
+This repository contains **7 hands-on Terraform assignments** that demonstrate how to provision and manage AWS infrastructure using **Infrastructure as Code (IaC)**. Each assignment focuses on a specific AWS service while following Terraform best practices such as modularity, reusable code, and state management.
 
-Instead of writing one giant, messy configuration file, I broke down the infrastructure into modular, reusable components. 
+## Project Overview
 
-## What's in here?
+The repository is organized into separate assignments, each with its own Terraform configuration and state. This approach keeps every project independent while allowing related assignments to reuse existing infrastructure through **Terraform Remote State**.
 
-Each folder represents a specific assignment and contains its own independent Terraform state.
+## Project Structure
 
-1. **Assignment1_EC2**: Deploys an Ubuntu EC2 instance.
-2. **Assignment2_S3**: Creates a private, versioned S3 bucket.
-3. **Assignment3_VPC**: Builds a custom VPC from scratch with public/private subnets and an Internet Gateway.
-4. **Assignment4_SecurityGroup**: Configures a firewall (Security Group) and attaches it to the EC2 instance.
-5. **Assignment5_Lambda**: Packages a Node.js script into a .zip file and deploys it as a serverless Lambda function with proper IAM roles.
-6. **Assignment6_ElasticIP**: Allocates a static Elastic IP and associates it with the EC2 instance.
-7. **Assignment7_CloudWatch**: Sets up a CPU utilization alarm for monitoring.
+```text
+terraform-aws-assignments/
+│
+├── Assignment1_EC2/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   ├── provider.tf
+│   └── terraform.tfvars
+│
+├── Assignment2_S3/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   └── provider.tf
+│
+├── Assignment3_VPC/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   └── provider.tf
+│
+├── Assignment4_SecurityGroup/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   └── provider.tf
+│
+├── Assignment5_Lambda/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   ├── provider.tf
+│   ├── lambda.js
+│   └── lambda.zip
+│
+├── Assignment6_ElasticIP/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   └── provider.tf
+│
+├── Assignment7_CloudWatch/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   └── provider.tf
+│
+├── .gitignore
+├── README.md
+└── LICENSE
+```
 
-## How it works (The cool part)
+> **Note:** The exact file structure may vary slightly depending on your implementation.
 
-Assignments 2, 3, and 5 are completely standalone. 
+---
 
-However, Assignments 4, 6, and 7 actually **depend** on Assignment 1. Instead of hardcoding instance IDs or putting everything in one file, I used the `terraform_remote_state` data source. This allows the later assignments to dynamically read the state file from Assignment 1 and attach their resources (like the Elastic IP or Security Group) directly to the running EC2 instance. 
+## Assignments
 
-## Usage
+### Assignment 1 – EC2 Instance
 
-To run any of these, just navigate into the specific folder:
+- Launches an Ubuntu EC2 instance
+- Configures AWS provider
+- Outputs the Instance ID and Public IP
+
+### Assignment 2 – Amazon S3
+
+- Creates a private S3 bucket
+- Enables bucket versioning
+- Uses Terraform variables and outputs
+
+### Assignment 3 – Custom VPC
+
+Creates a networking environment consisting of:
+
+- Custom VPC
+- Public subnet
+- Private subnet
+- Internet Gateway
+- Route Table
+- Route Table Association
+
+### Assignment 4 – Security Group
+
+- Creates a Security Group
+- Allows SSH access
+- Attaches the Security Group to the EC2 instance
+- Retrieves the EC2 Instance ID using **terraform_remote_state**
+
+### Assignment 5 – AWS Lambda
+
+- Creates an IAM Role
+- Attaches the required IAM policies
+- Packages a Node.js Lambda function
+- Deploys the Lambda function using Terraform
+
+### Assignment 6 – Elastic IP
+
+- Allocates an Elastic IP
+- Associates the Elastic IP with the EC2 instance
+- Retrieves the EC2 Instance ID using **terraform_remote_state**
+
+### Assignment 7 – CloudWatch Alarm
+
+- Creates a CPU Utilization CloudWatch Alarm
+- Monitors the EC2 instance
+- Uses **terraform_remote_state** to retrieve the EC2 Instance ID
+
+---
+
+# Terraform Remote State
+
+Assignments **4**, **6**, and **7** depend on the EC2 instance created in **Assignment 1**.
+
+Instead of manually copying the EC2 Instance ID or hardcoding resource values, these assignments use Terraform's **`terraform_remote_state`** data source to read outputs from Assignment 1.
+
+This demonstrates a common Terraform best practice for sharing infrastructure information across independent projects while keeping configurations modular and reusable.
+
+---
+
+# Getting Started
+
+Clone the repository:
+
+```bash
+git clone https://github.com/itssmohammedk-code/terraform-aws-assignment-main.git
+```
+
+Navigate to any assignment:
 
 ```bash
 cd Assignment1_EC2
+```
+
+Initialize Terraform:
+
+```bash
 terraform init
+```
+
+Review the execution plan:
+
+```bash
+terraform plan
+```
+
+Apply the configuration:
+
+```bash
 terraform apply
 ```
 
-*(Note: If you are running assignments 4, 6, or 7, make sure you deploy Assignment 1 first so the state file exists!)*
+---
+
+# Assignment Dependencies
+
+| Assignment | Dependency |
+|------------|------------|
+| Assignment1_EC2 | None |
+| Assignment2_S3 | None |
+| Assignment3_VPC | None |
+| Assignment4_SecurityGroup | Assignment1_EC2 |
+| Assignment5_Lambda | None |
+| Assignment6_ElasticIP | Assignment1_EC2 |
+| Assignment7_CloudWatch | Assignment1_EC2 |
 
 ---
-*Note: Sensitive files like `.pem` keys and local `.tfstate` files have been intentionally excluded via `.gitignore` following security best practices.*
+
+# Security Best Practices
+
+The following files are intentionally excluded using `.gitignore`:
+
+- Terraform state files (`*.tfstate`)
+- Backup state files
+- `.terraform/`
+- Private key files (`*.pem`)
+- Sensitive variable files
+
+This helps prevent accidental exposure of infrastructure state and credentials.
+
+---
+
+# Technologies Used
+
+- Terraform
+- AWS EC2
+- AWS VPC
+- AWS S3
+- AWS Lambda
+- AWS IAM
+- AWS CloudWatch
+- AWS Elastic IP
+
+---
+
+# Author
+
+**Mohammed Khan**
+
+Terraform & AWS Infrastructure Projects
